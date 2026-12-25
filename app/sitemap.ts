@@ -3,7 +3,7 @@ import { EVENT_KINDS } from "@/lib/content";
 import { list } from "@/lib/data";
 import { SITE_URL } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [articles, events, activities] = await Promise.all([list("articles"), list("events"), list("activities")]);

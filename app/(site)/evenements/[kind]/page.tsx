@@ -7,6 +7,8 @@ import { getSettings, list } from "@/lib/data";
 type P = { params: Promise<{ kind: string }> };
 const find = async (params: P["params"]) => { const { kind } = await params; return EVENT_KINDS.find((k) => k.slug === kind); };
 
+export const generateStaticParams = () => EVENT_KINDS.map((k) => ({ kind: k.slug }));
+
 export async function generateMetadata({ params }: P) {
   const k = await find(params);
   return { title: k ? `${k.label} – Khitmatoul Khadim` : "Événement" };

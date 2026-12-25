@@ -2,10 +2,12 @@
 import { notFound } from "next/navigation";
 import Extras from "@/components/Extras";
 import { PageHero, Prose, Section } from "@/components/ui";
-import { one } from "@/lib/data";
+import { list, one } from "@/lib/data";
 import { safeUrl } from "@/lib/utils";
 
 type P = { params: Promise<{ slug: string }> };
+
+export const generateStaticParams = async () => (await list("activities")).map((a) => ({ slug: a.slug }));
 
 export async function generateMetadata({ params }: P) {
   const a = await one("activities", { slug: (await params).slug });

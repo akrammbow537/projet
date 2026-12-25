@@ -10,7 +10,9 @@ import "./globals.css";
 import { getSettings } from "@/lib/data";
 import { SITE_URL, hex } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+// Pages publiques mises en cache et régénérées au plus toutes les 60 s ;
+// l'administration reste dynamique (cookies) et purge le cache à chaque modification.
+export const revalidate = 60;
 export const viewport: Viewport = { themeColor: "#0b3556" };
 
 export async function generateMetadata(): Promise<Metadata> {

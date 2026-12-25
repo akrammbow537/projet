@@ -14,6 +14,8 @@
 
 :root { --primary: #1f6f9f; --accent: #2d8cc4; --deep: #0b3556; }
 body { background: #fff; color: #1b2a3b; overflow-x: hidden; }
+a, button, summary { touch-action: manipulation; }
+.btn:active, .chip:active { transform: scale(.96); }
 h1, h2, h3 { font-family: var(--font-title); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 

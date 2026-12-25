@@ -8,6 +8,9 @@ import { SITE_URL, formatDate, safeUrl } from "@/lib/utils";
 
 type P = { params: Promise<{ slug: string }> };
 
+// Générée à la première visite, puis servie depuis le cache.
+export const generateStaticParams = () => [];
+
 export async function generateMetadata({ params }: P) {
   const a = await one("articles", { slug: (await params).slug });
   if (!a) return { title: "Article" };

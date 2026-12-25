@@ -5,6 +5,9 @@ import { logout } from "../actions";
 
 export const metadata = { title: "Administration", robots: { index: false } };
 
+// Administration : jamais mise en cache.
+export const dynamic = "force-dynamic";
+
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const { user, role } = await requireStaff();
   const links: [string, string][] = [

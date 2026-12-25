@@ -12,7 +12,7 @@ export const configured = Boolean(URL_ && KEY);
 export const publicDb = () =>
   createClient(URL_!, KEY!, {
     auth: { persistSession: false },
-    global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
+    global: { fetch: (input, init) => fetch(input, { ...init, next: { revalidate: 60 } }) },
   });
 
 export const getSettings = cache(async (): Promise<Settings> => {

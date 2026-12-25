@@ -8,6 +8,9 @@ import { SITE_URL, formatDate, safeUrl } from "@/lib/utils";
 
 type P = { params: Promise<{ slug: string }> };
 
+// Générée à la première visite, puis servie depuis le cache.
+export const generateStaticParams = () => [];
+
 export async function generateMetadata({ params }: P) {
   const e = await one("events", { slug: (await params).slug });
   return { title: e?.title || "Événement", description: e?.description?.slice(0, 160) || undefined, openGraph: e?.poster_url ? { images: [e.poster_url] } : undefined };
