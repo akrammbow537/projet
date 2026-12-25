@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArticleCard, Empty, Grid, PageHero, Section } from "@/components/ui";
-import { PAGE_SIZE, list, searchArticles } from "@/lib/data";
+import { PAGE_SIZE, configured, list, searchArticles } from "@/lib/data";
 
 export const metadata = { title: "Actualités", description: "Actualités et communiqués officiels du Daara Khitmatoul Khadim." };
 type P = { searchParams: Promise<{ q?: string; categorie?: string; page?: string }> };
@@ -20,11 +20,13 @@ export default async function Page({ searchParams }: P) {
     <>
       <PageHero title="Actualités" lead="Les nouvelles et communiqués officiels du Daara." />
       <Section>
+        {configured && (
         <form action="/actualites" className="mx-auto mb-6 flex max-w-xl gap-2" role="search">
           <input name="q" defaultValue={q} placeholder="Rechercher une actualité" aria-label="Rechercher" className="input" />
           {cat && <input type="hidden" name="categorie" value={cat} />}
           <button className="btn">Chercher</button>
         </form>
+        )}
         <ul className="mb-10 flex flex-wrap justify-center gap-2">
           <li><Link href={href({ categorie: "", page: "" })} className={`chip block ${!cat ? "chip-on" : ""}`}>Toutes</Link></li>
           {categories.map((c) => <li key={c.id}><Link href={href({ categorie: c.slug, page: "" })} className={`chip block ${cat === c.slug ? "chip-on" : ""}`}>{c.name}</Link></li>)}

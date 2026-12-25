@@ -3,7 +3,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Socials from "@/components/Socials";
 import { NAV } from "@/lib/content";
-import { getSettings } from "@/lib/data";
+import { configured, getSettings } from "@/lib/data";
 import { SITE_URL, safeUrl } from "@/lib/utils";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -49,7 +49,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             </div>
           </div>
         </div>
-        <p className="border-t border-white/10 py-5 text-center text-xs">© {new Date().getFullYear()} {s["site.name"]} · <Link href="/admin" prefetch={false} className="underline">Administration</Link></p>
+        <p className="border-t border-white/10 py-5 text-center text-xs">© {new Date().getFullYear()} {s["site.name"]}{configured && <> · <Link href="/admin" prefetch={false} className="underline">Administration</Link></>}</p>
       </footer>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
     </>

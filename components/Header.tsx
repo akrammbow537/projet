@@ -9,7 +9,16 @@ import Socials from "./Socials";
 export default function Header({ name, logo, socials }: { name: string; logo: string; socials: Record<string, string> }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [path]);
+  const [sub, setSub] = useState<string | null>(null);
+  useEffect(() => { setOpen(false); setSub(null); }, [path]);
+  useEffect(() => {
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !(e.target as Element).closest("[data-sub]")) setSub(null);
+    };
+    document.addEventListener("click", close);
+    document.addEventListener("keydown", close);
+    return () => { document.removeEventListener("click", close); document.removeEventListener("keydown", close); };
+  }, []);
   const active = (h?: string) => h === path || (h && h !== "/" && path.startsWith(h + "/"));
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -27,10 +36,10 @@ export default function Header({ name, logo, socials }: { name: string; logo: st
         </Link>
         <nav aria-label="Navigation principale" className="hidden items-center gap-1 lg:flex">
           {NAV.map((item) => item.children ? (
-            <div key={item.label} className="group relative">
-              <button className="flex items-center gap-1 whitespace-nowrap px-2.5 py-2 text-sm font-medium text-deep hover:text-primary">{item.label}<ChevronDown size={14} /></button>
-              <div className="invisible absolute left-0 top-full w-52 rounded-xl border border-slate-200 bg-white p-2 opacity-0 shadow-xl transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-                {item.children.map((c) => <Link key={c.href} href={c.href} className="block rounded-lg px-3 py-2 text-sm hover:bg-soft">{c.label}</Link>)}
+            <div key={item.label} data-sub className="relative">
+              <button type="button" onClick={() => setSub(sub === item.label ? null : item.label)} aria-expanded={sub === item.label} className="flex cursor-pointer items-center gap-1 whitespace-nowrap px-2.5 py-2 text-sm font-medium text-deep hover:text-primary">{item.label}<ChevronDown size={14} /></button>
+              <div hidden={sub !== item.label} className="absolute left-0 top-full w-52 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+                {item.children.map((c) => <Link key={c.href} href={c.href} onClick={() => setSub(null)} className="block rounded-lg px-3 py-2 text-sm hover:bg-soft">{c.label}</Link>)}
               </div>
             </div>
           ) : (
