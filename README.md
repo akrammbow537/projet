@@ -66,6 +66,15 @@ GitHub Pages ne convient pas : le site a besoin d'un serveur.
 
 Règles RLS sur toutes les tables, vérification du rôle côté serveur, protection des routes `/admin`, journal des actions. Anti-spam : champ piège, délai minimal, 3 messages par e-mail et 30 au total par heure. La limite de connexion du site est gardée en mémoire du serveur : laisser aussi actives les limites de Supabase Auth.
 
+### Accès administrateur, double sécurité, visites et bannières
+
+- **Lien personnel** : avec `ADMIN_LINK_CODE`, `/admin` répond « introuvable » tant que `/acces/<code>` n'a pas été ouvert sur l'appareil. Ne partagez pas ce lien. Pour le changer : modifiez la variable puis redéployez.
+- **Code à 6 chiffres obligatoire** pour tous les comptes (imposé aussi par la base). Activez-le dès la première connexion. Téléphone perdu : supprimez le facteur dans Supabase > Authentication > Users.
+- **Supabase** : désactivez « Allow new users to sign up » (Authentication > Sign In / Providers).
+- **Visiteurs** (`/admin/visiteurs`) : compteurs anonymes. Ils restent indicatifs : quelqu'un de malveillant peut les gonfler.
+- **Bannières et pubs** : haut, accueil ou bas de page, avec dates de début et de fin. Mise à jour visible en une minute environ.
+- Base déjà installée avec l'ancien schéma ? Ce fichier décrit une installation neuve.
+
 ## Tests
 
 ```bash

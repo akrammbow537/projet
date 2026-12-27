@@ -9,6 +9,7 @@ await db.exec(`
   create role anon; create role authenticated; create schema auth;
   create table auth.users(id uuid primary key default gen_random_uuid(), email text);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+  create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('aal', nullif(current_setting('test.aal', true), '')) $$;
   grant usage on schema auth to anon, authenticated;
 `);
 await db.exec(sql("schema.sql"));
@@ -19,8 +20,8 @@ for (const r of ["admin", "editor", "events", "nobody"]) {
   ids[r] = (await db.query("insert into auth.users(email) values ($1) returning id", [`${r}@test.sn`])).rows[0].id;
   if (r !== "nobody") await db.query("insert into administrators(user_id, role) values ($1, $2)", [ids[r], r]);
 }
-async function as(who, query) {
-  await db.exec(`set test.uid = '${who ? ids[who] : ""}'; set role ${who ? "authenticated" : "anon"};`);
+async function as(who, query, aal = "aal2") {
+  await db.exec(`set test.aal = '${who ? aal : ""}'; set test.uid = '${who ? ids[who] : ""}'; set role ${who ? "authenticated" : "anon"};`);
   try { return await db.query(query); } finally { await db.exec("reset role; set test.uid = '';"); }
 }
 const denied = (who, q) => assert.rejects(as(who, q), /row-level security|permission denied|forbidden/);
@@ -58,4 +59,24 @@ await test("données privées invisibles au public, rôles protégés", async ()
 });
 await test("les actions sensibles sont journalisées", async () =>
   assert.ok((await as("admin", "select * from audit_log")).rows.length > 3));
+await test("sans le code à 6 chiffres, aucun droit d'écriture ni de lecture privée", async () => {
+  await assert.rejects(as("admin", "insert into banners(title) values ('x')", "aal1"), /row-level security/);
+  assert.equal((await as("admin", "select * from contact_messages", "aal1")).rows.length, 0);
+});
+await test("bannières : seules les bannières publiées et dans leurs dates sont visibles", async () => {
+  await as("editor", "insert into banners(title, is_published, starts_on, ends_on) values ('ok',true,null,null), ('cachée',false,null,null), ('finie',true,null,current_date-1), ('future',true,current_date+1,null)");
+  assert.deepEqual((await as(null, "select title from banners")).rows.map((r) => r.title), ["ok"]);
+  await assert.rejects(as("editor", "insert into banners(title, link_url) values ('x','javascript:alert(1)')"), /check constraint/);
+  await denied(null, "insert into banners(title) values ('pirate')");
+});
+await test("visites : comptage anonyme, lecture réservée à l'administrateur", async () => {
+  await as(null, "select track_view('/', true)"); await as(null, "select track_view('/', false)");
+  await as(null, "select track_view('/admin', true)"); await as(null, "select track_view('<script>', true)");
+  assert.equal((await as(null, "select * from page_views")).rows.length, 0);
+  await denied(null, "select visit_stats()");
+  await denied("editor", "select visit_stats()");
+  await denied(null, "insert into page_views values (current_date,'/x',999,999)");
+  const s = (await as("admin", "select visit_stats() s")).rows[0].s;
+  assert.deepEqual([s.days[0].views, s.days[0].visitors, s.pages.length], [2, 1, 1]);
+});
 console.log(`\n${n} tests réussis`);

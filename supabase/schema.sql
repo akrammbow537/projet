@@ -140,10 +140,59 @@ create table public.audit_log (
   created_at timestamptz not null default now()
 );
 
+-- Bannières et publicités
+create table public.banners (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  body text,
+  image_url text,
+  link_url text check (link_url is null or link_url = '' or link_url ~ '^(https://|/($|[^/]))'),
+  placement text not null default 'accueil' check (placement in ('haut','accueil','bas')),
+  starts_on date,
+  ends_on date,
+  position int not null default 0,
+  is_published boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- Visites : des compteurs par jour et par page, aucune donnée personnelle
+create table public.page_views (
+  day date not null,
+  path text not null,
+  views int not null default 0,
+  visitors int not null default 0,
+  primary key (day, path)
+);
+
 -- ---------- Fonctions ----------
 create or replace function public.has_role(variadic roles text[]) returns boolean
 language sql stable security definer set search_path = public as
-$$ select exists(select 1 from administrators where user_id = auth.uid() and role = any(roles)) $$;
+$$ select coalesce(auth.jwt()->>'aal', '') = 'aal2' -- double authentification obligatoire
+  and exists(select 1 from administrators where user_id = auth.uid() and role = any(roles)) $$;
+
+create or replace function public.track_view(p_path text, p_new boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_path is null or p_path !~ '^/[a-z0-9/_-]{0,120}$' or p_path like '/admin%' or p_path like '/acces%' then return; end if;
+  -- plafond : empêche de remplir la base avec des adresses inventées
+  if (select count(*) from page_views where day = current_date) >= 300
+     and not exists(select 1 from page_views where day = current_date and path = p_path) then return; end if;
+  insert into page_views(day, path, views, visitors) values (current_date, p_path, 1, case when p_new then 1 else 0 end)
+  on conflict (day, path) do update set views = page_views.views + 1, visitors = page_views.visitors + excluded.visitors;
+end $$;
+
+create or replace function public.visit_stats() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not has_role('admin') then raise exception 'forbidden'; end if;
+  return jsonb_build_object(
+    'days', (select coalesce(jsonb_agg(d order by d.day desc), '[]') from
+      (select day, sum(views) views, sum(visitors) visitors from page_views where day > current_date - 30 group by day) d),
+    'pages', (select coalesce(jsonb_agg(p order by p.views desc), '[]') from
+      (select path, sum(views) views from page_views where day > current_date - 30 group by path order by sum(views) desc limit 10) p));
+end $$;
+revoke execute on function public.visit_stats() from public, anon;
+grant execute on function public.visit_stats() to authenticated;
 
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -167,7 +216,7 @@ begin
   return null;
 end $$;
 
-create or replace function public.touch_updated_at() returns trigger language plpgsql as
+create or replace function public.touch_updated_at() returns trigger language plpgsql set search_path = public as
 $$ begin new.updated_at := now(); return new; end $$;
 create trigger articles_touch before update on public.articles for each row execute function public.touch_updated_at();
 
@@ -204,20 +253,25 @@ end $$;
 revoke execute on function public.set_member_role(text, text) from public, anon;
 grant execute on function public.set_member_role(text, text) to authenticated;
 
+-- Fonctions internes : non appelables depuis l'API
+revoke execute on function public.handle_new_user(), public.log_action(), public.limit_contact(), public.touch_updated_at() from public, anon, authenticated;
+revoke execute on function public.has_role(text[]) from public, anon;
+grant execute on function public.has_role(text[]) to authenticated;
+
 -- ---------- Sécurité : RLS ----------
 do $$
 declare t text;
 begin
   foreach t in array array['profiles','administrators','categories','galleries','media','articles','events','activities',
-    'historical_milestones','testimonials','video_contents','site_settings','contact_messages','audit_log'] loop
+    'historical_milestones','testimonials','video_contents','site_settings','contact_messages','audit_log','banners','page_views'] loop
     execute format('alter table public.%I enable row level security', t);
   end loop;
   foreach t in array array['administrators','categories','galleries','media','articles','events','activities',
-    'historical_milestones','testimonials','video_contents','site_settings'] loop
+    'historical_milestones','testimonials','video_contents','site_settings','banners'] loop
     execute format('create trigger audit after insert or update or delete on public.%I for each row execute function public.log_action()', t);
   end loop;
   -- contenus gérés par administrateur et éditeur
-  foreach t in array array['categories','articles','activities','historical_milestones','testimonials','video_contents'] loop
+  foreach t in array array['categories','articles','activities','historical_milestones','testimonials','video_contents','banners'] loop
     execute format('create policy staff_all on public.%I for all to authenticated using (public.has_role(''admin'',''editor'')) with check (public.has_role(''admin'',''editor''))', t);
   end loop;
   -- contenus aussi gérés par le gestionnaire des événements
@@ -236,6 +290,8 @@ create policy public_read on public.historical_milestones for select using (is_p
 create policy public_read on public.testimonials for select using (is_published);
 create policy public_read on public.video_contents for select using (is_published);
 create policy public_read on public.site_settings for select using (true);
+create policy public_read on public.banners for select using (is_published
+  and (starts_on is null or starts_on <= current_date) and (ends_on is null or ends_on >= current_date));
 
 -- Les clés « site.* » (logo, couleurs, liens, Wave, coordonnées) sont réservées à l'administrateur principal
 create policy settings_admin on public.site_settings for all to authenticated

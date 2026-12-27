@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireStaff, serverDb } from "@/lib/auth";
 import { configured } from "@/lib/data";
+import { hasAccess } from "@/lib/access";
 import { RESOURCES } from "@/lib/resources";
 import { GROUPS } from "@/lib/settings";
 import { slugify, youtubeId } from "@/lib/utils";
@@ -15,6 +16,7 @@ const attempts = new Map<string, { n: number; until: number }>();
 
 export async function login(_: State, form: FormData): Promise<State> {
   if (!configured) return { error: "Supabase n'est pas configuré." };
+  if (!(await hasAccess())) return { error: "Ouvrez d'abord votre lien d'accès personnel." };
   const email = String(form.get("email") || "").trim().toLowerCase();
   const key = `${(await headers()).get("x-forwarded-for")?.split(",")[0]}|${email}`;
   const a = attempts.get(key);
@@ -52,6 +54,10 @@ export async function saveItem(resource: string, id: string, _: State, form: For
     else row[f.name] = v === "" && ["date", "time", "relation"].includes(f.type) ? null : v;
   }
   if (r.table === "video_contents" && !youtubeId(String(row.youtube_url))) return { error: "Adresse YouTube non reconnue (https://youtube.com/watch?v=… ou https://youtu.be/…)." };
+  if (r.table === "banners") {
+    row.link_url ||= null;
+    if (row.link_url && !/^(https:\/\/|\/($|[^/]))/.test(String(row.link_url))) return { error: "Le lien doit commencer par https:// ou par / (page du site)." };
+  }
   if (r.table === "media" && !row.url) return { error: "Ajoutez une image." };
 
   const q = id === "nouveau" ? db.from(r.table).insert(row) : db.from(r.table).update(row).eq("id", id);

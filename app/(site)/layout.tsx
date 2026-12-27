@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import Banners from "@/components/Banners";
 import Header from "@/components/Header";
+import Visites from "@/components/Visites";
 import Socials from "@/components/Socials";
 import { NAV } from "@/lib/content";
 import { configured, getSettings } from "@/lib/data";
@@ -19,7 +21,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <>
       <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Aller au contenu</a>
       <Header name={s["site.name"]} logo={s["site.logo"]} socials={socials} />
-      <main id="contenu">{children}</main>
+      <main id="contenu"><Banners placement="haut" />{children}<Banners placement="bas" /></main>
+      {configured && <Visites />}
       <footer className="bg-deep text-soft">
         <div className="pattern">
           <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
@@ -49,7 +52,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             </div>
           </div>
         </div>
-        <p className="border-t border-white/10 py-5 text-center text-xs">© {new Date().getFullYear()} {s["site.name"]}{configured && <> · <Link href="/admin" prefetch={false} className="underline">Administration</Link></>}</p>
+        <p className="border-t border-white/10 py-5 text-center text-xs">© {new Date().getFullYear()} {s["site.name"]}</p>
       </footer>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
     </>

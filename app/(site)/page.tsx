@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { CalendarDays, Heart, MapPin, UserRound } from "lucide-react";
 import { ArticleCard, Cover, Empty, EventCard, Grid, Section } from "@/components/ui";
+import Banners from "@/components/Banners";
 import Lightbox from "@/components/Lightbox";
 import Video from "@/components/Video";
 import { EVENT_KINDS } from "@/lib/content";
@@ -35,6 +36,8 @@ export default async function Home() {
         </div>
         <p className="absolute bottom-2 right-3 text-[11px] text-white/70">{s["home.hero_credit"]}</p>
       </div>
+
+      <Banners placement="accueil" />
 
       <Section title="BIENVENUE AU DAARA KHITMATOUL KHADIM" action={{ href: "/daara", label: "Découvrir la présentation complète" }}>
         <p className="mx-auto max-w-3xl text-center text-lg leading-relaxed">{s["home.intro"]}</p>

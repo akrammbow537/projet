@@ -62,6 +62,16 @@ export const RESOURCES: Record<string, Resource> = {
     { name: "content", label: "Témoignage", type: "textarea", required: true },
     { ...published, label: "Témoignage validé et visible", default: false },
   ] },
+  bannieres: { table: "banners", label: "Bannières et pubs", roles: EDIT, title: "title", order: ["position", true], fields: [
+    title,
+    { name: "body", label: "Texte (facultatif)", type: "textarea" },
+    image("image_url", "Affiche ou image"),
+    { name: "link_url", label: "Lien au clic (facultatif)", type: "text", help: "https://… ou une page du site, par exemple /evenements" },
+    { name: "placement", label: "Emplacement", type: "select", default: "accueil", options: [["haut", "En haut de toutes les pages"], ["accueil", "Page d'accueil"], ["bas", "En bas de toutes les pages"]] },
+    { name: "starts_on", label: "Afficher à partir du (facultatif)", type: "date" },
+    { name: "ends_on", label: "Retirer après le (facultatif)", type: "date" },
+    position, published,
+  ] },
   categories: { table: "categories", label: "Catégories", roles: EDIT, title: "name", order: ["position", true], fields: [
     { name: "name", label: "Nom", type: "text", required: true }, slug, position,
   ] },
