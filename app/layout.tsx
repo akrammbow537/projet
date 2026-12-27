@@ -24,7 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: title, template: "%s | Daara Khitmatoul Khadim" },
     description,
     keywords: ["Daara Khitmatoul Khadim", "Daara Rufisque", "Serigne Talla Khouma", "Thiant annuel", "Gamou", "Magal de Touba", "AL KHITMAH TV"],
-    icons: { icon: s["site.logo"], apple: s["site.logo"] },
+    icons: { icon: s["site.logo"], apple: "/icons/apple-180.png" },
+    appleWebApp: { capable: true, title: "Daara KK" },
     openGraph: { title, description, type: "website", locale: "fr_SN", siteName: s["site.name"], images: [s["site.hero_image"]] },
     twitter: { card: "summary_large_image", title, description, images: [s["site.hero_image"]] },
   };

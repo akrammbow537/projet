@@ -2,6 +2,7 @@
 import Link from "next/link";
 import Banners from "@/components/Banners";
 import Header from "@/components/Header";
+import Install from "@/components/Install";
 import Visites from "@/components/Visites";
 import Socials from "@/components/Socials";
 import { NAV } from "@/lib/content";
@@ -49,6 +50,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
               <h2 className="mb-3 font-semibold text-white">Suivez-nous</h2>
               <Socials links={socials} size={24} />
               {safeUrl(s["site.wave"]) && <a href={s["site.wave"]} target="_blank" rel="noopener noreferrer" className="btn btn-white mt-5">Contribuer avec Wave</a>}
+              <div className="mt-3"><Install className="btn border border-white bg-transparent" /></div>
             </div>
           </div>
         </div>

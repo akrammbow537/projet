@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CalendarDays, Heart, MapPin, UserRound } from "lucide-react";
 import { ArticleCard, Cover, Empty, EventCard, Grid, Section } from "@/components/ui";
 import Banners from "@/components/Banners";
+import Install from "@/components/Install";
 import Lightbox from "@/components/Lightbox";
 import Video from "@/components/Video";
 import { EVENT_KINDS } from "@/lib/content";
@@ -33,6 +34,7 @@ export default async function Home() {
             <Link href="/histoire" className="btn btn-white">Découvrir notre histoire</Link>
             <Link href="/evenements" className="btn border border-white bg-transparent">Nos événements</Link>
           </div>
+          <div className="mt-3 flex justify-center"><Install className="btn border border-white bg-transparent" /></div>
         </div>
         <p className="absolute bottom-2 right-3 text-[11px] text-white/70">{s["home.hero_credit"]}</p>
       </div>
