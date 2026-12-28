@@ -77,7 +77,7 @@ Règles RLS sur toutes les tables, vérification du rôle côté serveur, protec
 
 ## Membres et notifications
 
-Exécuter `supabase/members.sql` après `schema.sql`. Admin > **Membres** crée l'identifiant (M0001…) et le code secret, affiché une seule fois. Admin > **Notifications** publie un message dans l'espace membres et l'envoie aux appareils abonnés. Sur iPhone, l'application doit être installée sur l'écran d'accueil.
+Exécuter `supabase/members.sql` après `schema.sql`, puis `supabase/welcome.sql` (message de bienvenue 2 minutes après la première connexion, envoyé une fois ; un nouveau code secret le réarme). Admin > **Membres** crée l'identifiant (M0001…) et le code secret, affiché une seule fois. Admin > **Notifications** publie un message dans l'espace membres et l'envoie aux appareils abonnés. Sur iPhone, l'application doit être installée sur l'écran d'accueil.
 
 ## Tests
 
