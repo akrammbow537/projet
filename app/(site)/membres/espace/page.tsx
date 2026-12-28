@@ -19,6 +19,7 @@ export default async function Page() {
   const { data } = await memberDb().rpc("member_home", { p_token: token });
   const me = data as MemberHome | null;
   if (!me) redirect("/membres");
+  await memberDb().rpc("member_seen", { p_token: token }); // visible dans le tableau de bord
   const s = await getSettings();
   const today = new Date().toISOString().slice(0, 10);
   const events = (await list("events", { order: [["event_date", true]] })).filter((e) => e.event_date >= today).slice(0, 3);

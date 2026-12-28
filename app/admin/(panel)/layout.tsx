@@ -24,7 +24,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <p className="font-title font-bold">Administration</p>
         <p className="truncate text-xs text-soft">{user.email} · {ROLE_LABELS[role]}</p>
         <AdminNav links={links}>
-          <Link href="/" className="shrink-0 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm hover:bg-white/15 lg:py-2">Voir le site ↗</Link>
+          <Link href="/?visite=1" prefetch={false} className="shrink-0 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm hover:bg-white/15 lg:py-2">Voir le site ↗</Link>
           <form action={logout} className="shrink-0"><button className="cursor-pointer whitespace-nowrap rounded-lg px-3 py-2.5 text-sm hover:bg-white/15 lg:py-2">Se déconnecter</button></form>
         </AdminNav>
       </aside>

@@ -19,6 +19,7 @@ await db.exec(sql("seed.sql"));
 await db.exec(sql("members.sql"));
 await db.exec(sql("welcome.sql"));
 await db.exec(sql("accounts.sql"));
+await db.exec(sql("activity.sql"));
 await db.exec("insert into server_keys values (encode(extensions.digest('cle', 'sha256'), 'hex'))");
 
 const ids = {};
@@ -150,5 +151,12 @@ await test("bienvenue : 2 minutes après la première connexion, une seule fois"
   assert.match(h.notifications.find((x) => x.id === "bienvenue").body, /^DALAL AK DIAM MBOKK MII/);
   assert.equal((await claim()).subs.length, 1);
   assert.equal(await claim(), null, "jamais deux fois");
+});
+await test("tableau de bord : dernière visite visible par l'administrateur seul", async () => {
+  const t = await login("a@test.sn", "nouveaumdp1");
+  await one(`member_seen('${t}')`);
+  assert.ok((await as("admin", "select last_seen from members where email = 'a@test.sn'")).rows[0].last_seen);
+  await denied(null, "select last_seen from members");
+  assert.equal((await as("editor", "select last_seen from members")).rows.length, 0);
 });
 console.log(`\n${n} tests réussis`);

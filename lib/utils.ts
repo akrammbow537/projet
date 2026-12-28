@@ -15,5 +15,8 @@ export const videoList = (s?: string | null) => (s || "").split(/\s+/).map(youtu
 export const formatDate = (d?: string | null) =>
   d ? new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d)) : "";
 
+export const formatDateTime = (d?: string | null) => // Dakar = UTC
+  d ? new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dakar" }).format(new Date(d)) : "";
+
 export const safeUrl = (u?: string) => (u && /^(https:\/\/|\/(?!\/))/.test(u) ? u : "");
 export const hex = (c: string, fallback: string) => (/^#[0-9a-fA-F]{6}$/.test(c) ? c : fallback);
