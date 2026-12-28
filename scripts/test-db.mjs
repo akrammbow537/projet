@@ -93,18 +93,18 @@ await test("comptes : sans la clé du serveur, aucun code de confirmation", asyn
   await denied(null, "select * from server_keys");
   await denied(null, "select open_session(gen_random_uuid())");
 });
-await test("comptes : M001 DCCR, code par e-mail, puis connexion", async () => {
+await test("comptes : M0001, code par e-mail, puis connexion", async () => {
   const r = await register("a@test.sn");
-  assert.equal(r.code, "M001 DCCR"); assert.match(r.otp, /^\d{6}$/);
+  assert.equal(r.code, "M0001"); assert.match(r.otp, /^\d{6}$/);
   assert.equal(await login("a@test.sn"), null, "pas avant confirmation");
   assert.equal((await register("a@test.sn")).error, "wait");
   const verify = (code, otp) => one(`member_verify('cle','a@test.sn','${code}','${otp}')`);
-  assert.equal(await verify("M002 DCCR", r.otp), null);
-  assert.equal(await verify("M001 DCCR", r.otp === "000000" ? "111111" : "000000"), null);
-  const token = await verify("m001dccr", r.otp);
+  assert.equal(await verify("M0002", r.otp), null);
+  assert.equal(await verify("M0001", r.otp === "000000" ? "111111" : "000000"), null);
+  const token = await verify("m0001", r.otp);
   assert.match(token, /^[0-9a-f]{64}$/);
-  assert.equal(await verify("M001 DCCR", r.otp), null, "code à usage unique");
-  assert.equal((await one(`member_home('${token}')`)).code, "M001 DCCR");
+  assert.equal(await verify("M0001", r.otp), null, "code à usage unique");
+  assert.equal((await one(`member_home('${token}')`)).code, "M0001");
   assert.match(await login("A@test.sn "), /^[0-9a-f]{64}$/);
   for (let i = 0; i < 5; i++) assert.equal(await login("a@test.sn", "mauvaismdp"), null);
   assert.equal(await login("a@test.sn"), null, "bloqué après 5 échecs");
@@ -112,14 +112,14 @@ await test("comptes : M001 DCCR, code par e-mail, puis connexion", async () => {
 await test("comptes : mot de passe oublié, l'ancien reste valable jusqu'à la confirmation", async () => {
   await db.query("update members set otp_sent_at = now() - interval '2 minutes', locked_until = null");
   const r = await register("a@test.sn", "Autre", true, "nouveaumdp1");
-  assert.equal(r.code, "M001 DCCR"); assert.equal(r.first_name, "Aïssatou");
+  assert.equal(r.code, "M0001"); assert.equal(r.first_name, "Aïssatou");
   assert.ok(await login("a@test.sn"));
-  assert.ok(await one(`member_verify('cle','a@test.sn','M001 DCCR','${r.otp}')`));
+  assert.ok(await one(`member_verify('cle','a@test.sn','M0001','${r.otp}')`));
   assert.equal(await login("a@test.sn"), null); assert.ok(await login("a@test.sn", "nouveaumdp1"));
 });
 await test("comptes sans envoi d'e-mail : activés tout de suite, adresse non réutilisable", async () => {
   const r = await register("b@test.sn", "Modou", false);
-  assert.equal(r.code, "M002 DCCR"); assert.ok(r.token);
+  assert.equal(r.code, "M0002"); assert.ok(r.token);
   assert.equal((await register("b@test.sn", "Pirate", false, "piratage12")).error, "exists");
 });
 await test("membres et notifications : rien n'est lisible par le public", async () => {

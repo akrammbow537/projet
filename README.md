@@ -77,7 +77,7 @@ Règles RLS sur toutes les tables, vérification du rôle côté serveur, protec
 
 ## Membres et notifications
 
-Exécuter après `schema.sql`, dans l'ordre : `members.sql`, `welcome.sql`, `accounts.sql`. Les membres créent leur compte (prénom, nom, e-mail, mot de passe propre à l'application) et reçoivent par e-mail leur identifiant (M001 DCCR…) et un code de confirmation. Variables : `MEMBER_SERVER_KEY` (empreinte SHA-256 dans la table `server_keys`), `SMTP_USER` et `SMTP_PASS` ; sans les deux dernières, les comptes sont activés sans e-mail. Admin > **Notifications** publie un message et l'envoie aux appareils abonnés.
+Exécuter après `schema.sql`, dans l'ordre : `members.sql`, `welcome.sql`, `accounts.sql`. Les membres créent leur compte (prénom, nom, e-mail, mot de passe propre à l'application) et reçoivent par e-mail leur identifiant (M0001, M0002…) et un code de confirmation. Variables : `MEMBER_SERVER_KEY` (empreinte SHA-256 dans la table `server_keys`), `SMTP_USER` et `SMTP_PASS` ; sans les deux dernières, les comptes sont activés sans e-mail. Admin > **Notifications** publie un message et l'envoie aux appareils abonnés.
 
 ## Tests
 

@@ -1,5 +1,5 @@
 -- Comptes membres : prénom, nom, e-mail et mot de passe propre à l'application. À exécuter après welcome.sql.
--- L'identifiant (M001 DCCR) et un code de confirmation partent par e-mail.
+-- L'identifiant (M0001, M0002…) et un code de confirmation partent par e-mail.
 alter table public.members
   add column email text unique,
   add column verified boolean not null default false,
@@ -64,7 +64,7 @@ begin
   if m.id is null then
     n := nextval('member_number');
     insert into members(code, first_name, last_name, email, pin_hash)
-    values ('M' || case when n < 1000 then lpad(n::text, 3, '0') else n::text end || ' DCCR', v_first, v_last, v_email, v_hash)
+    values ('M' || case when n < 10000 then lpad(n::text, 4, '0') else n::text end, v_first, v_last, v_email, v_hash)
     returning * into m;
   elsif not m.verified then
     update members set first_name = v_first, last_name = v_last, pin_hash = v_hash where id = m.id returning * into m;
