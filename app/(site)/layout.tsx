@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import Banners from "@/components/Banners";
+import BottomNav from "@/components/BottomNav";
 import Header from "@/components/Header";
 import Install from "@/components/Install";
 import Visites from "@/components/Visites";
@@ -24,7 +25,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <Header name={s["site.name"]} logo={s["site.logo"]} socials={socials} />
       <main id="contenu"><Banners placement="haut" />{children}<Banners placement="bas" /></main>
       {configured && <Visites />}
-      <footer className="bg-deep text-soft">
+      <BottomNav />
+      <footer className="bg-deep pb-20 text-soft lg:pb-0">
         <div className="pattern">
           <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
             <div>

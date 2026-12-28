@@ -13,4 +13,4 @@ export const memberDb = () =>
 
 export const memberToken = async () => (await cookies()).get(MEMBER_COOKIE)?.value || "";
 
-export type MemberHome = { code: string; first_name: string; last_name: string; notifications: { id: string; title: string; body: string; created_at: string }[] };
+export type MemberHome = { welcome_in: number; code: string; first_name: string; last_name: string; notifications: { id: string; title: string; body: string; created_at: string }[] };

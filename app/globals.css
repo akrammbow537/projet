@@ -35,3 +35,7 @@ h1, h2, h3 { font-family: var(--font-title); }
 }
 
 @keyframes rise { from { transform: translateY(18px); opacity: .3 } to { transform: none; opacity: 1 } }
+
+/* confort tactile */
+html { -webkit-tap-highlight-color: transparent; scroll-padding-top: 5rem; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

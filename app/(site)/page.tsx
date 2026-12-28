@@ -4,6 +4,7 @@ import { CalendarDays, Heart, MapPin, UserRound } from "lucide-react";
 import { ArticleCard, Cover, Empty, EventCard, Grid, Section } from "@/components/ui";
 import Banners from "@/components/Banners";
 import Install from "@/components/Install";
+import QuickLinks from "@/components/QuickLinks";
 import Lightbox from "@/components/Lightbox";
 import Video from "@/components/Video";
 import { EVENT_KINDS } from "@/lib/content";
@@ -20,7 +21,7 @@ export default async function Home() {
   ]);
   return (
     <>
-      <div className="relative isolate flex min-h-[calc(100svh-4.5rem)] items-center overflow-hidden text-white lg:min-h-[720px]">
+      <div className="relative isolate flex min-h-[calc(100svh-8.5rem)] items-center overflow-hidden text-white lg:min-h-[720px]">
         <img src={s["site.hero_image"]} alt={s["home.hero_credit"]} fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-deep/75 via-deep/45 to-deep/85" />
         <div className="wrap py-16 text-center motion-safe:animate-[rise_.9s_ease-out]">
@@ -37,6 +38,18 @@ export default async function Home() {
           <div className="mt-3 flex justify-center"><Install className="btn border border-white bg-transparent" /></div>
         </div>
         <p className="absolute bottom-2 right-3 text-[11px] text-white/70">{s["home.hero_credit"]}</p>
+      </div>
+
+      <div className="bg-paper py-6">
+        <div className="wrap">
+          <h2 className="sr-only">Accès rapide</h2>
+          <QuickLinks items={[
+            { href: "/evenements", label: "Événements", hint: "Dates et calendrier", icon: "events" },
+            { href: "/actualites", label: "Actualités", hint: "Nouvelles du Daara", icon: "news" },
+            { href: "/al-khitmah-tv", label: "AL KHITMAH TV", hint: "Nos vidéos", icon: "videos" },
+            { href: "/membres", label: "Espace membres", hint: "Se connecter", icon: "member" },
+          ]} />
+        </div>
       </div>
 
       <Banners placement="accueil" />

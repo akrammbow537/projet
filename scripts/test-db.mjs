@@ -17,6 +17,7 @@ await db.exec(`
 await db.exec(sql("schema.sql"));
 await db.exec(sql("seed.sql"));
 await db.exec(sql("members.sql"));
+await db.exec(sql("welcome.sql"));
 
 const ids = {};
 for (const r of ["admin", "editor", "events", "nobody"]) {
@@ -110,5 +111,21 @@ await test("abonnements : seules les vraies adresses de notification sont accept
   assert.equal((await as("admin", "select * from push_subscriptions")).rows.length, 1);
   await as("admin", "update members set active = false");
   assert.equal((await as(null, `select member_home('${token}') h`)).rows[0].h, null);
+});
+await test("bienvenue : 2 minutes après la première connexion, une seule fois", async () => {
+  const { code, pin } = (await as("admin", "select * from create_member('Modou','Sarr')")).rows[0];
+  const t = (await as(null, `select member_login('Modou','Sarr','${code}','${pin}') t`)).rows[0].t;
+  const home = async () => (await as(null, `select member_home('${t}') h`)).rows[0].h;
+  const claim = async () => (await as(null, `select member_claim_welcome('${t}') c`)).rows[0].c;
+  let h = await home();
+  assert.ok(h.welcome_in > 100 && h.welcome_in <= 120);
+  assert.ok(!h.notifications.some((x) => x.id === "bienvenue"), "pas avant 2 minutes");
+  await as(null, `select member_subscribe('${t}','https://fcm.googleapis.com/fcm/send/m','k','a')`);
+  assert.equal(await claim(), null);
+  await db.query("update members set welcome_at = now() - interval '1 second' where code = $1", [code]);
+  h = await home();
+  assert.match(h.notifications.find((x) => x.id === "bienvenue").body, /^DALAL AK DIAM MBOKK MII/);
+  assert.equal((await claim()).subs.length, 1);
+  assert.equal(await claim(), null, "jamais deux fois");
 });
 console.log(`\n${n} tests réussis`);
