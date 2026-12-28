@@ -117,24 +117,6 @@ export async function messageAction(id: string, what: "read" | "delete") {
   revalidatePath("/admin/messages");
 }
 
-export async function addMember(_: State, form: FormData): Promise<State> {
-  const { db } = await requireStaff(["admin"]);
-  const first = String(form.get("first") || "").trim(), last = String(form.get("last") || "").trim();
-  if (!first || !last) return { error: "Prénom et nom sont obligatoires." };
-  const { data, error } = await db.rpc("create_member", { p_first: first, p_last: last });
-  const m = (data as { code: string; pin: string }[] | null)?.[0];
-  if (error || !m) return { error: "Création refusée." };
-  revalidatePath("/admin/membres");
-  return { ok: `${first} ${last} : identifiant ${m.code}, code secret ${m.pin}. Notez-le maintenant : il ne sera plus affiché.` };
-}
-
-export async function newPin(id: string, _: State, __: FormData): Promise<State> {
-  const { db } = await requireStaff(["admin"]);
-  const { data, error } = await db.rpc("reset_member_pin", { p_id: id });
-  if (error) return { error: "Modification refusée." };
-  return { ok: `Nouveau code secret : ${data}. Notez-le maintenant.` };
-}
-
 export async function memberAction(id: string, what: "on" | "off" | "delete") {
   const { db } = await requireStaff(["admin"]);
   if (what === "delete") await db.from("members").delete().eq("id", id);

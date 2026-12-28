@@ -18,6 +18,8 @@ await db.exec(sql("schema.sql"));
 await db.exec(sql("seed.sql"));
 await db.exec(sql("members.sql"));
 await db.exec(sql("welcome.sql"));
+await db.exec(sql("accounts.sql"));
+await db.exec("insert into server_keys values (encode(extensions.digest('cle', 'sha256'), 'hex'))");
 
 const ids = {};
 for (const r of ["admin", "editor", "events", "nobody"]) {
@@ -83,46 +85,67 @@ await test("visites : comptage anonyme, lecture réservée à l'administrateur",
   const s = (await as("admin", "select visit_stats() s")).rows[0].s;
   assert.deepEqual([s.days[0].views, s.days[0].visitors, s.pages.length], [2, 1, 1]);
 });
-await test("membres : identifiant M0001, code secret, blocage après essais", async () => {
-  await denied("editor", "select * from create_member('A','B')");
-  await assert.rejects(as("admin", "select * from create_member('A','B')", "aal1"), /forbidden/);
-  const { code, pin } = (await as("admin", "select * from create_member('Aïssatou','Ndiaye Fall')")).rows[0];
-  assert.equal(code, "M0001"); assert.match(pin, /^\d{6}$/);
-  const login = async (p, f = "aissatou") => (await as(null, `select member_login('${f}','NDIAYE FALL','m0001','${p}') t`)).rows[0].t;
-  const token = await login(pin); assert.match(token, /^[0-9a-f]{64}$/);
-  assert.equal(await login(pin, "Autre"), null);
-  assert.equal((await as(null, `select member_home('${token}') h`)).rows[0].h.code, "M0001");
-  assert.equal((await as(null, "select member_home('faux') h")).rows[0].h, null);
-  for (let i = 0; i < 4; i++) assert.equal(await login("abcdef"), null);
-  assert.equal(await login(pin), null, "bloqué après 5 échecs");
+const one = async (q) => (await as(null, `select ${q} v`)).rows[0].v;
+const register = (email, first = "Aïssatou", verify = true, pass = "motdepasse1", key = "cle") => one(`member_register('${key}','${first}','Ndiaye','${email}','${pass}',${verify})`);
+const login = (email, pass = "motdepasse1") => one(`member_login('${email}','${pass}')`);
+await test("comptes : sans la clé du serveur, aucun code de confirmation", async () => {
+  await assert.rejects(register("x@test.sn", "X", true, "motdepasse1", "faux"), /forbidden/);
+  await denied(null, "select * from server_keys");
+  await denied(null, "select open_session(gen_random_uuid())");
+});
+await test("comptes : M001 DCCR, code par e-mail, puis connexion", async () => {
+  const r = await register("a@test.sn");
+  assert.equal(r.code, "M001 DCCR"); assert.match(r.otp, /^\d{6}$/);
+  assert.equal(await login("a@test.sn"), null, "pas avant confirmation");
+  assert.equal((await register("a@test.sn")).error, "wait");
+  const verify = (code, otp) => one(`member_verify('cle','a@test.sn','${code}','${otp}')`);
+  assert.equal(await verify("M002 DCCR", r.otp), null);
+  assert.equal(await verify("M001 DCCR", r.otp === "000000" ? "111111" : "000000"), null);
+  const token = await verify("m001dccr", r.otp);
+  assert.match(token, /^[0-9a-f]{64}$/);
+  assert.equal(await verify("M001 DCCR", r.otp), null, "code à usage unique");
+  assert.equal((await one(`member_home('${token}')`)).code, "M001 DCCR");
+  assert.match(await login("A@test.sn "), /^[0-9a-f]{64}$/);
+  for (let i = 0; i < 5; i++) assert.equal(await login("a@test.sn", "mauvaismdp"), null);
+  assert.equal(await login("a@test.sn"), null, "bloqué après 5 échecs");
+});
+await test("comptes : mot de passe oublié, l'ancien reste valable jusqu'à la confirmation", async () => {
+  await db.query("update members set otp_sent_at = now() - interval '2 minutes', locked_until = null");
+  const r = await register("a@test.sn", "Autre", true, "nouveaumdp1");
+  assert.equal(r.code, "M001 DCCR"); assert.equal(r.first_name, "Aïssatou");
+  assert.ok(await login("a@test.sn"));
+  assert.ok(await one(`member_verify('cle','a@test.sn','M001 DCCR','${r.otp}')`));
+  assert.equal(await login("a@test.sn"), null); assert.ok(await login("a@test.sn", "nouveaumdp1"));
+});
+await test("comptes sans envoi d'e-mail : activés tout de suite, adresse non réutilisable", async () => {
+  const r = await register("b@test.sn", "Modou", false);
+  assert.equal(r.code, "M002 DCCR"); assert.ok(r.token);
+  assert.equal((await register("b@test.sn", "Pirate", false, "piratage12")).error, "exists");
 });
 await test("membres et notifications : rien n'est lisible par le public", async () => {
   for (const t of ["members", "member_sessions", "push_subscriptions", "notifications"]) await denied(null, `select * from ${t}`);
   await denied("admin", "select pin_hash from members");
+  await denied("admin", "select otp_hash from members");
   await denied(null, "select session_member('x')");
   await denied(null, "insert into notifications(title, body) values ('xx','yy')");
 });
 await test("abonnements : seules les vraies adresses de notification sont acceptées", async () => {
-  await as("admin", "select reset_member_pin((select id from members))");
-  const pin = (await as("admin", "select reset_member_pin((select id from members)) p")).rows[0].p;
-  const token = (await as(null, `select member_login('Aissatou','Ndiaye Fall','M0001','${pin}') t`)).rows[0].t;
-  await assert.rejects(as(null, `select member_subscribe('${token}','https://pirate.example/x','k','a')`), /check constraint/);
-  await as(null, `select member_subscribe('${token}','https://fcm.googleapis.com/fcm/send/abc','k','a')`);
+  const token = await login("b@test.sn");
+  await assert.rejects(one(`member_subscribe('${token}','https://pirate.example/x','k','a')`), /check constraint/);
+  await one(`member_subscribe('${token}','https://fcm.googleapis.com/fcm/send/abc','k','a')`);
   assert.equal((await as("admin", "select * from push_subscriptions")).rows.length, 1);
-  await as("admin", "update members set active = false");
-  assert.equal((await as(null, `select member_home('${token}') h`)).rows[0].h, null);
+  await as("admin", "update members set active = false where email = 'b@test.sn'");
+  assert.equal(await one(`member_home('${token}')`), null);
 });
 await test("bienvenue : 2 minutes après la première connexion, une seule fois", async () => {
-  const { code, pin } = (await as("admin", "select * from create_member('Modou','Sarr')")).rows[0];
-  const t = (await as(null, `select member_login('Modou','Sarr','${code}','${pin}') t`)).rows[0].t;
-  const home = async () => (await as(null, `select member_home('${t}') h`)).rows[0].h;
-  const claim = async () => (await as(null, `select member_claim_welcome('${t}') c`)).rows[0].c;
+  const { token: t } = await register("c@test.sn", "Fatou", false);
+  const home = () => one(`member_home('${t}')`), claim = () => one(`member_claim_welcome('${t}')`);
   let h = await home();
   assert.ok(h.welcome_in > 100 && h.welcome_in <= 120);
   assert.ok(!h.notifications.some((x) => x.id === "bienvenue"), "pas avant 2 minutes");
-  await as(null, `select member_subscribe('${t}','https://fcm.googleapis.com/fcm/send/m','k','a')`);
+  await one(`member_subscribe('${t}','https://fcm.googleapis.com/fcm/send/m','k','a')`);
   assert.equal(await claim(), null);
-  await db.query("update members set welcome_at = now() - interval '1 second' where code = $1", [code]);
+  await db.query("update members set welcome_at = now() - interval '1 second' where email = 'c@test.sn'");
   h = await home();
   assert.match(h.notifications.find((x) => x.id === "bienvenue").body, /^DALAL AK DIAM MBOKK MII/);
   assert.equal((await claim()).subs.length, 1);

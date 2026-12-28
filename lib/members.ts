@@ -3,6 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
 export const MEMBER_COOKIE = "daara_membre";
+export const PENDING_COOKIE = "daara_inscription";
+export const VISITOR_COOKIE = "daara_visiteur";
 
 // Jamais de cache pour les données des membres.
 export const memberDb = () =>

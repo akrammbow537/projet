@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    id: "/", start_url: "/", scope: "/", lang: "fr",
+    id: "/", start_url: "/membres", scope: "/", lang: "fr",
     name: "Daara Khitmatoul Khadim", short_name: "Daara KK",
     description: "Daara Khitmatoul Khadim, Cité Babou Salam, Rufisque.",
     display: "standalone", background_color: "#ffffff", theme_color: "#0b3556",
