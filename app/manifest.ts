@@ -12,6 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
+      { name: "Espace membres", url: "/membres" },
       { name: "Événements", url: "/evenements" },
       { name: "Actualités", url: "/actualites" },
       { name: "Soutenir le Daara", url: "/soutenir" },

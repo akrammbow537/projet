@@ -75,6 +75,10 @@ Règles RLS sur toutes les tables, vérification du rôle côté serveur, protec
 - **Bannières et pubs** : haut, accueil ou bas de page, avec dates de début et de fin. Mise à jour visible en une minute environ.
 - Base déjà installée avec l'ancien schéma ? Ce fichier décrit une installation neuve.
 
+## Membres et notifications
+
+Exécuter `supabase/members.sql` après `schema.sql`. Admin > **Membres** crée l'identifiant (M0001…) et le code secret, affiché une seule fois. Admin > **Notifications** publie un message dans l'espace membres et l'envoie aux appareils abonnés. Sur iPhone, l'application doit être installée sur l'écran d'accueil.
+
 ## Tests
 
 ```bash

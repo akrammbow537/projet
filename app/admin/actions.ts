@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireStaff, serverDb } from "@/lib/auth";
 import { configured } from "@/lib/data";
 import { hasAccess } from "@/lib/access";
+import { push } from "@/lib/push";
 import { RESOURCES } from "@/lib/resources";
 import { GROUPS } from "@/lib/settings";
 import { slugify, youtubeId } from "@/lib/utils";
@@ -114,4 +115,46 @@ export async function messageAction(id: string, what: "read" | "delete") {
   if (what === "delete") await db.from("contact_messages").delete().eq("id", id);
   else await db.from("contact_messages").update({ is_read: true }).eq("id", id);
   revalidatePath("/admin/messages");
+}
+
+export async function addMember(_: State, form: FormData): Promise<State> {
+  const { db } = await requireStaff(["admin"]);
+  const first = String(form.get("first") || "").trim(), last = String(form.get("last") || "").trim();
+  if (!first || !last) return { error: "Prénom et nom sont obligatoires." };
+  const { data, error } = await db.rpc("create_member", { p_first: first, p_last: last });
+  const m = (data as { code: string; pin: string }[] | null)?.[0];
+  if (error || !m) return { error: "Création refusée." };
+  revalidatePath("/admin/membres");
+  return { ok: `${first} ${last} : identifiant ${m.code}, code secret ${m.pin}. Notez-le maintenant : il ne sera plus affiché.` };
+}
+
+export async function newPin(id: string, _: State, __: FormData): Promise<State> {
+  const { db } = await requireStaff(["admin"]);
+  const { data, error } = await db.rpc("reset_member_pin", { p_id: id });
+  if (error) return { error: "Modification refusée." };
+  return { ok: `Nouveau code secret : ${data}. Notez-le maintenant.` };
+}
+
+export async function memberAction(id: string, what: "on" | "off" | "delete") {
+  const { db } = await requireStaff(["admin"]);
+  if (what === "delete") await db.from("members").delete().eq("id", id);
+  else await db.from("members").update({ active: what === "on" }).eq("id", id);
+  revalidatePath("/admin/membres");
+}
+
+export async function sendNotification(_: State, form: FormData): Promise<State> {
+  const { db } = await requireStaff(["admin", "editor"]);
+  const title = String(form.get("title") || "").trim(), body = String(form.get("body") || "").trim();
+  if (title.length < 2 || body.length < 2) return { error: "Titre et message sont obligatoires." };
+  const { error } = await db.from("notifications").insert({ title, body });
+  if (error) return { error: "Envoi refusé." };
+  revalidatePath("/admin/notifications");
+  const { sent, failed } = await push(db, { title, body, url: "/membres/espace" });
+  return { ok: `Message publié. Notification envoyée à ${sent} appareil(s)${failed ? `, ${failed} échec(s)` : ""}.` };
+}
+
+export async function deleteNotification(id: string) {
+  const { db } = await requireStaff(["admin", "editor"]);
+  await db.from("notifications").delete().eq("id", id);
+  revalidatePath("/admin/notifications");
 }

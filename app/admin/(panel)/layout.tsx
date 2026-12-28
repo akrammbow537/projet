@@ -14,7 +14,8 @@ export default async function Layout({ children }: { children: React.ReactNode }
     ["", "Tableau de bord"],
     ...Object.entries(RESOURCES).filter(([, r]) => r.roles.includes(role)).map(([k, r]) => [k, r.label] as [string, string]),
     ...(role !== "events" ? [["parametres", "Textes et réglages"] as [string, string]] : []),
-    ...(role === "admin" ? [["visiteurs", "Visiteurs"], ["messages", "Messages"], ["utilisateurs", "Utilisateurs"], ["journal", "Journal"]] as [string, string][] : []),
+    ...(role !== "events" ? [["notifications", "Notifications"] as [string, string]] : []),
+    ...(role === "admin" ? [["membres", "Membres"], ["visiteurs", "Visiteurs"], ["messages", "Messages"], ["utilisateurs", "Utilisateurs"], ["journal", "Journal"]] as [string, string][] : []),
   ];
   return (
     <div className="min-h-screen bg-paper lg:grid lg:grid-cols-[240px_1fr]">

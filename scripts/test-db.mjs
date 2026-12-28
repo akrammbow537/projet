@@ -1,12 +1,14 @@
 // Vérifie schema.sql, seed.sql et les règles de sécurité sur un PostgreSQL embarqué (npm run test:db).
 import { PGlite } from "@electric-sql/pglite";
+import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
-const db = new PGlite();
+const db = new PGlite({ extensions: { pgcrypto } });
 const sql = (f) => readFileSync(new URL(`../supabase/${f}`, import.meta.url), "utf8");
 await db.exec(`
   create role anon; create role authenticated; create schema auth;
+  create schema extensions; create extension pgcrypto schema extensions; grant usage on schema extensions to anon, authenticated;
   create table auth.users(id uuid primary key default gen_random_uuid(), email text);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
   create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('aal', nullif(current_setting('test.aal', true), '')) $$;
@@ -14,6 +16,7 @@ await db.exec(`
 `);
 await db.exec(sql("schema.sql"));
 await db.exec(sql("seed.sql"));
+await db.exec(sql("members.sql"));
 
 const ids = {};
 for (const r of ["admin", "editor", "events", "nobody"]) {
@@ -78,5 +81,34 @@ await test("visites : comptage anonyme, lecture réservée à l'administrateur",
   await denied(null, "insert into page_views values (current_date,'/x',999,999)");
   const s = (await as("admin", "select visit_stats() s")).rows[0].s;
   assert.deepEqual([s.days[0].views, s.days[0].visitors, s.pages.length], [2, 1, 1]);
+});
+await test("membres : identifiant M0001, code secret, blocage après essais", async () => {
+  await denied("editor", "select * from create_member('A','B')");
+  await assert.rejects(as("admin", "select * from create_member('A','B')", "aal1"), /forbidden/);
+  const { code, pin } = (await as("admin", "select * from create_member('Aïssatou','Ndiaye Fall')")).rows[0];
+  assert.equal(code, "M0001"); assert.match(pin, /^\d{6}$/);
+  const login = async (p, f = "aissatou") => (await as(null, `select member_login('${f}','NDIAYE FALL','m0001','${p}') t`)).rows[0].t;
+  const token = await login(pin); assert.match(token, /^[0-9a-f]{64}$/);
+  assert.equal(await login(pin, "Autre"), null);
+  assert.equal((await as(null, `select member_home('${token}') h`)).rows[0].h.code, "M0001");
+  assert.equal((await as(null, "select member_home('faux') h")).rows[0].h, null);
+  for (let i = 0; i < 4; i++) assert.equal(await login("abcdef"), null);
+  assert.equal(await login(pin), null, "bloqué après 5 échecs");
+});
+await test("membres et notifications : rien n'est lisible par le public", async () => {
+  for (const t of ["members", "member_sessions", "push_subscriptions", "notifications"]) await denied(null, `select * from ${t}`);
+  await denied("admin", "select pin_hash from members");
+  await denied(null, "select session_member('x')");
+  await denied(null, "insert into notifications(title, body) values ('xx','yy')");
+});
+await test("abonnements : seules les vraies adresses de notification sont acceptées", async () => {
+  await as("admin", "select reset_member_pin((select id from members))");
+  const pin = (await as("admin", "select reset_member_pin((select id from members)) p")).rows[0].p;
+  const token = (await as(null, `select member_login('Aissatou','Ndiaye Fall','M0001','${pin}') t`)).rows[0].t;
+  await assert.rejects(as(null, `select member_subscribe('${token}','https://pirate.example/x','k','a')`), /check constraint/);
+  await as(null, `select member_subscribe('${token}','https://fcm.googleapis.com/fcm/send/abc','k','a')`);
+  assert.equal((await as("admin", "select * from push_subscriptions")).rows.length, 1);
+  await as("admin", "update members set active = false");
+  assert.equal((await as(null, `select member_home('${token}') h`)).rows[0].h, null);
 });
 console.log(`\n${n} tests réussis`);

@@ -9,6 +9,7 @@ export const NAV = [
   { label: "Médias", children: [
     { href: "/galerie", label: "Galerie photos" }, { href: "/videos", label: "Vidéos" }, { href: "/al-khitmah-tv", label: "AL KHITMAH TV" } ] },
   { href: "/contact", label: "Contact" },
+  { href: "/membres", label: "Membres" },
 ] as { href?: string; label: string; children?: { href: string; label: string }[] }[];
 
 export const EVENT_KINDS = [
