@@ -12,7 +12,8 @@
 | Expériences (Fabi Events) | `src/data/experiences.ts` |
 | Compétences, logiciels | `src/data/skills.ts` |
 | Réseaux | `src/data/socials.ts` |
-| Formulaire et e-mail | variables de `.env.example` |
+| Messages du formulaire | Supabase, table `contact_messages` (`src/data/supabase.ts`) |
+| E-mail affiché | variable de `.env.example` |
 
 Une vidéo : `videos: [{ title: "Spot", src: "/videos/spot.mp4", type: "file" }]` (fichier dans `public/videos/`).
 

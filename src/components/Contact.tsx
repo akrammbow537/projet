@@ -2,27 +2,23 @@
 import { FormEvent, useState } from "react";
 import { MessageCircle, Send } from "lucide-react";
 import { site } from "@/data/site";
+import { supabase } from "@/data/supabase";
 import Sticker from "./Sticker";
 import { Reveal } from "./ui";
-
-const endpoint = process.env.NEXT_PUBLIC_FORM_ENDPOINT;
-const key = process.env.NEXT_PUBLIC_FORM_KEY;
 
 export default function Contact() {
   const [status, setStatus] = useState<"idle" | "sending" | "ok" | "error">("idle");
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget, data = new FormData(form);
-    if (!endpoint) {
-      // Sans service d'envoi : le message part par WhatsApp.
-      const text = `Bonjour Akram,\nNom : ${data.get("name")}\nE-mail : ${data.get("email")}\nSujet : ${data.get("subject")}\n\n${data.get("message")}`;
-      location.href = `${site.whatsapp[0].url}?text=${encodeURIComponent(text)}`;
-      return;
-    }
+    if (data.get("website")) return; // piège anti-robots
     setStatus("sending");
-    if (key) data.append("access_key", key);
     try {
-      const r = await fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } });
+      const r = await fetch(`${supabase.url}/rest/v1/contact_messages`, {
+        method: "POST",
+        headers: { apikey: supabase.key, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify(Object.fromEntries(["name", "email", "subject", "message"].map((k) => [k, String(data.get(k)).trim()]))),
+      });
       if (!r.ok) throw new Error();
       form.reset(); setStatus("ok");
     } catch { setStatus("error"); }
@@ -46,11 +42,11 @@ export default function Contact() {
         <Reveal delay={0.1}>
           <form id="contact-form" onSubmit={submit} className="scroll-mt-24 space-y-4 rounded-3xl bg-white p-6 text-[#182B49] shadow-2xl md:p-9">
             {[["name", "Nom complet", "text", "name"], ["email", "Adresse e-mail", "email", "email"], ["subject", "Objet", "text", "off"]].map(([n, l, t, a]) => (
-              <label key={n} className="block text-sm font-bold">{l}<input required name={n} type={t} autoComplete={a} className="field" /></label>
+              <label key={n} className="block text-sm font-bold">{l}<input required maxLength={n === "name" ? 120 : 200} name={n} type={t} autoComplete={a} className="field" /></label>
             ))}
-            <label className="block text-sm font-bold">Votre message<textarea required name="message" rows={5} className="field" /></label>
+            <label className="block text-sm font-bold">Votre message<textarea required name="message" maxLength={5000} rows={5} className="field" /></label>
             <button disabled={status === "sending"} className="btn btn-navy w-full justify-center"><Send size={18} />{status === "sending" ? "Envoi…" : "Envoyer le message"}</button>
-            {!endpoint && <p className="text-center text-xs opacity-70">Votre message s&apos;ouvrira dans WhatsApp, prêt à envoyer.</p>}
+            <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
             <p role="status" className="text-center text-sm font-semibold">{status === "ok" && "Merci, votre message est envoyé."}{status === "error" && "L'envoi a échoué. Réessayez ou écrivez-moi sur WhatsApp."}</p>
           </form>
         </Reveal>
