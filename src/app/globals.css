@@ -1,0 +1,42 @@
+@import "tailwindcss";
+:root { --gold: linear-gradient(110deg,#9C7419,#E6C75B,#FFF0A0,#B58A25); --sticker: clamp(.68rem,1.5vw,1rem); }
+html { scroll-behavior: smooth; }
+section[id] { scroll-margin-top: 3rem; }
+body { font-family: "DM Sans Variable", system-ui, sans-serif; color: #182B49; background: #fff; overflow-x: clip; }
+:focus-visible { outline: 3px solid #B58A25; outline-offset: 3px; }
+@layer components {
+  .wrap { width: min(1200px, 100% - 2.5rem); margin-inline: auto; }
+  .section { padding-block: clamp(5rem,10vw,8rem); }
+  .display { font-family: "Bricolage Grotesque Variable", sans-serif; font-weight: 800; text-transform: uppercase; line-height: 1; letter-spacing: -.02em; overflow-wrap: anywhere; }
+  .gold-bg { background: var(--gold); background-size: 200% 100%; color: #182B49; }
+  .gold-text { background: var(--gold); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 7s ease-in-out infinite alternate; }
+  .btn { display: inline-flex; align-items: center; gap: .6rem; border-radius: 99px; padding: .95rem 1.6rem; font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; transition: transform .25s, box-shadow .25s, background-position .5s; cursor: pointer; }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -10px rgb(0 0 0 / .45); }
+  .btn:active { transform: translateY(0) scale(.98); }
+  .btn-gold { background: var(--gold); background-size: 200% 100%; color: #182B49; } .btn-gold:hover { background-position: 100% 0; }
+  .btn-line { border: 1.5px solid currentColor; } .btn-navy { background: #182B49; color: #fff; } .btn-white { background: #fff; color: #182B49; }
+  .underline-grow { background: linear-gradient(#E6C75B,#E6C75B) 0 100%/0 2px no-repeat; padding-bottom: 3px; transition: background-size .3s; }
+  .underline-grow:hover { background-size: 100% 2px; }
+  .field { display: block; width: 100%; margin-top: .35rem; border: 1.5px solid #182b4933; border-radius: .8rem; padding: .8rem 1rem; font-weight: 400; font-size: 1rem; }
+}
+.sticker-wrap { z-index: 20; width: max-content; }
+.sticker-float { animation: float 6s ease-in-out infinite; }
+.sticker { filter: drop-shadow(0 8px 8px rgb(10 18 35 / .3)); font-family: "Fredoka Variable", sans-serif; font-weight: 700; line-height: 1; }
+.sticker { background: #fff; padding: .42em; }
+.sticker-face { display: flex; align-items: center; justify-content: center; gap: .4em; padding: .55em .85em; }
+.sticker-cut { clip-path: polygon(3% 8%,30% 0,64% 5%,97% 0,100% 45%,96% 96%,68% 100%,33% 94%,2% 100%,0 55%); }
+.sticker-cut .sticker-face { clip-path: polygon(1% 5%,35% 0,70% 4%,100% 1%,98% 97%,62% 100%,30% 95%,0 99%); padding-block: .7em; }
+.sticker-pill, .sticker-pill .sticker-face { border-radius: 99px; }
+.sticker-badge, .sticker-badge .sticker-face { border-radius: 50%; }
+.sticker-badge .sticker-face, .sticker-burst .sticker-face { flex-direction: column; width: 6.6em; height: 6.6em; padding: .4em; gap: .15em; text-align: center; }
+.sticker-burst, .sticker-burst .sticker-face { clip-path: polygon(50% 0,61% 11%,75% 7%,79% 21%,93% 25%,89% 39%,100% 50%,89% 61%,93% 75%,79% 79%,75% 93%,61% 89%,50% 100%,39% 89%,25% 93%,21% 79%,7% 75%,11% 61%,0 50%,11% 39%,7% 25%,21% 21%,25% 7%,39% 11%); }
+.sticker-burst .sticker-face { font-size: .85em; width: 8em; height: 8em; }
+.sticker-stack { display: flex; flex-direction: column; }
+.spin-badge svg { animation: spin 16s linear infinite; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .3)); }
+.cursor { position: fixed; left: -10px; top: -10px; width: 20px; height: 20px; border: 2px solid #E6C75B; border-radius: 50%; pointer-events: none; z-index: 100; mix-blend-mode: difference; }
+.intro { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: #182B49; pointer-events: none; animation: leave .35s .25s forwards ease-in-out; }
+@keyframes leave { to { transform: translateY(-100%); visibility: hidden; } }
+@keyframes float { 50% { transform: translateY(-8px) rotate(1.5deg); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shine { to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } .intro { display: none; } }
