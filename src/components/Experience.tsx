@@ -4,8 +4,6 @@ import { Plus } from "lucide-react";
 import { experiences } from "@/data/experiences";
 import { Heading, Reveal } from "./ui";
 
-const Todo = () => <em className="rounded border border-dashed border-current px-2 text-sm not-italic opacity-60">à compléter</em>;
-
 export default function Experience() {
   const [open, setOpen] = useState(0);
   return (
@@ -22,8 +20,8 @@ export default function Experience() {
                     <span>
                       <span className="text-xs font-bold uppercase tracking-widest opacity-60">0{i + 1} · {e.field}{e.featured && <span className="gold-text"> · Expérience phare</span>}</span>
                       <span className="display mt-2 block text-2xl md:text-4xl">{e.org}</span>
-                      <span className="mt-2 block font-semibold">{e.role || <>Poste <Todo /></>}</span>
-                      <span className="block text-sm opacity-70">{e.period || <>Période <Todo /></>}</span>
+                      {e.role && <span className="mt-2 block font-semibold">{e.role}</span>}
+                      {e.period && <span className="mt-1 block text-sm opacity-70">{e.period}</span>}
                     </span>
                     <Plus className={`shrink-0 transition-transform ${open === i ? "rotate-45" : ""}`} />
                   </button>
@@ -31,7 +29,7 @@ export default function Experience() {
                     <div className="mt-5 border-t border-current/15 pt-5">
                       {e.text && <p className="mb-4">{e.text}</p>}
                       {e.missions.length ? <ul className="flex flex-wrap gap-2">{e.missions.map((m) => <li key={m} className="rounded-full border border-current/25 px-4 py-1.5 text-sm">{m}</li>)}</ul>
-                        : !e.text && <p>Missions <Todo /></p>}
+                        : null}
                     </div>
                   )}
                 </article>

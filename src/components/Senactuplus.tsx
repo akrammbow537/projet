@@ -1,13 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { site } from "@/data/site";
 import { Reveal } from "./ui";
 
 const points = ["Création du média", "Identité graphique", "Stratégie digitale", "Community Management", "Production de contenus", "Développement de l'audience"];
-const Slot = ({ label, className = "" }: { label: string; className?: string }) => (
-  <div className={`grid place-items-center rounded-xl border-2 border-dashed border-[#182B49]/30 bg-[#e9ecf2] p-2 text-center text-[10px] font-bold uppercase tracking-wider text-[#182B49]/60 ${className}`}>Placeholder<br />{label}</div>
-);
-
 export default function Senactuplus() {
   return (
     <section id="senactuplus" className="section overflow-hidden bg-[#0f1c31] text-white">
@@ -23,20 +20,16 @@ export default function Senactuplus() {
             <Link className="btn btn-line" href="/#contact">Collaborons</Link>
           </div>
         </Reveal>
-        <Reveal className="relative mx-auto h-[36rem] w-full max-w-md">
-          <div className="absolute left-0 top-10 w-48 -rotate-6 bg-[#fdfbf4] p-4 text-[#182B49] shadow-2xl">
-            <p className="display border-b-4 border-[#182B49] pb-1 text-lg">SENACTU+</p>
-            <Slot label="visuel à la une" className="my-2 h-32" />
-            {[1, .8, .9, .6].map((w, i) => <span key={i} className="mb-1.5 block h-1.5 bg-[#182B49]/20" style={{ width: `${w * 100}%` }} />)}
+        <Reveal className="relative mx-auto h-[31rem] w-full max-w-md">
+          <div className="absolute left-0 top-28 w-52 -rotate-6 bg-white p-2 shadow-2xl">
+            <Image src="/images/senactu-post.webp" alt="Publication Senactuplus, rubrique politique" width={700} height={700} sizes="210px" className="h-auto w-full" />
           </div>
-          <div className="absolute right-2 top-0 h-[33rem] w-64 rotate-3 rounded-[2.7rem] border-[9px] border-black bg-white p-3 text-[#182B49] shadow-2xl">
-            <div className="mx-auto mb-4 h-5 w-20 rounded-full bg-black" />
-            <p className="display text-xl">Senactu<span className="text-[#B58A25]">plus</span></p>
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-widest opacity-60">Actualité du Sénégal</p>
-            <Slot label="publication" className="h-52" />
-            <div className="mt-3 grid grid-cols-2 gap-2"><Slot label="vidéo" className="h-28" /><Slot label="story" className="h-28" /></div>
+          <div className="absolute right-0 top-0 w-64 rotate-3 overflow-hidden rounded-[2.7rem] border-[9px] border-black bg-black shadow-2xl">
+            <div className="mx-auto my-3 h-5 w-20 rounded-full bg-[#1c1c1e]" />
+            <Image src="/images/senactu-tiktok.webp" alt="Profil TikTok de Sen Actu+ et ses dernières publications" width={600} height={898} sizes="260px" className="h-auto w-full" />
+            <div className="h-6" />
           </div>
-          <p className="display absolute bottom-6 left-0 -rotate-3 bg-white px-4 py-2 text-[#182B49] shadow-xl">L&apos;info, en digital.</p>
+          <p className="display absolute bottom-2 left-0 -rotate-3 bg-white px-4 py-2 text-[#182B49] shadow-xl">L&apos;info, en digital.</p>
         </Reveal>
       </div>
     </section>
